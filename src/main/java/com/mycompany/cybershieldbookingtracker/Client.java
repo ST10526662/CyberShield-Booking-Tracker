@@ -7,23 +7,36 @@ package com.mycompany.cybershieldbookingtracker;
 import java.util.*;
 
 /**
+ * Client - Represents a company that books CyberShield services.
  *
- * @author User
+ * Holds the client's details so a Booking can link to one Client. Fields are
+ * private( encapsulation) - other classes must use getters/setters access them.
+ *
+ * @author Angela Cebekulu
+ * @since 2026-12-09
+ *
  */
-//creating the client class that allows the company to hire cybershield solutions
 public class Client {
 
+    //Client details
     private String companyName;
     private String contactPerson;
     private String email;
     private int numberOfEmployees;
 
+    /**
+     *
+     * Creates a new Client with all details. Used when creating a new booking.
+     *
+     *
+     */
     public Client(String companyName, String contactPerson, String email, int numberOfEmployees) {
         this.companyName = companyName;
         this.contactPerson = contactPerson;
         this.email = email;
         this.numberOfEmployees = numberOfEmployees;
     }
+//  ------ Getters and Setters -------
 
     public String getCompanyName() {
         return companyName;

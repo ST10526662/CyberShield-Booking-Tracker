@@ -7,26 +7,42 @@ package com.mycompany.cybershieldbookingtracker;
 import java.util.*;
 
 /**
+ * Booking - Represents one client booking + all the menu actions.
  *
- * @author User
+ * This class does two jobs: 1. Data: holds a Client, list of Services, date,
+ * urgency and total rate. 2. Actions (static methods): create/ display/ add
+ * /remove /reschedule /delete bookings. Called from the main menu.
+ *
+ * Pricing rules: -Normal Subtotal = sum of each service's base rate - Urgent
+ * bookings = subtotal x 1.25 - Large organizations (100+ employees) = +2 500.00
+ * additional charge
+ *
+ * @author Angela Cebekulu
+ * @since 2026-12-09
  */
-//created a class for the client to book a service
 public class Booking {
 
     private static final double URGENT_MULTIPLIER = 1.25;
     private static final double LARGE_ORG_ADDITIONAL_CHARGE = 3500.00;
     private static final double LARGE_ORG_THRESHOLD = 100;
 
+    // --- Booking Data ---
     private Client client;
     private List<Service> services;
     private String date;
     private boolean isUrgent;
     private double totalRate;
 
-    //constructor for a single initial service
+    /**
+     * Creates a booking and calculates its total straight away.
+     *
+     *
+     *
+     *
+     */
     public Booking(Client client, Service initialService, String date, boolean isUrgent) {
         this.client = client;
-        this.services = new ArrayList<>();
+        this.services = new ArrayList<>(services);
         if (initialService != null) {
             this.services.add(initialService);
         }
@@ -50,15 +66,23 @@ public class Booking {
         for (Service s : services) {
             sum += s.getBaseRate();
         }
-        return sum;
+        return sum; //the methos will return the total amount
     }
 
+    // --- Pricing ---
+    /**
+     * Calculates total: sum base rates, apply urgent multiplier, then add
+     * large-organization surcharge if needed.
+     *
+     */
     public final double calculateRate() {
         double rate = getNormalPrice();
         if (isUrgent) {
+
             rate *= URGENT_MULTIPLIER;
         }
         if (client != null && client.getNumberOfEmployees() > LARGE_ORG_THRESHOLD) {
+
             rate += LARGE_ORG_ADDITIONAL_CHARGE;
 
         }
@@ -66,9 +90,16 @@ public class Booking {
 
         return this.totalRate;
     }
+// --- Instance actions ---
 
+    /**
+     * Adds a service and recalculations total.
+     *
+     *
+     */
     public boolean addService(Service service) {
         if (service == null) {
+
             return false;
         }
         services.add(service);
@@ -78,18 +109,25 @@ public class Booking {
 
     public boolean removeService(Service service) {
         if (service == null || services.size() <= 1) {
+
             return false;
         }
         boolean removed = services.remove(service);
         if (removed) {
+
             calculateRate();
 
         }
         return removed;
     }
 
+    /**
+     * Removes service at index. Returns false if index is invalid. Keeps at
+     * least one service - handled by caller.
+     */
     public boolean removeServiceAt(int index) {
         if (services.size() <= 1 || index < 0 || index >= services.size()) {
+
             return false;
         }
         services.remove(index);
@@ -97,10 +135,17 @@ public class Booking {
         return true;
     }
 
+    /**
+     * Changes date - caller already checked date is not taken.
+     *
+     */
     public void rescheduleBooking(String newDate) {
         this.date = newDate;
     }
 
+    /**
+     * Prints one booking in a readable format.
+     */
     public void showBooking() {
         System.out.println("\n--- Booking Summary ---");
         System.out.println("Client              : " + client.getCompanyName());
@@ -120,7 +165,10 @@ public class Booking {
 
     }
 
-    //interactive menu workflow helper methods
+    // --- Static menu actions ---
+    /**
+     * Shows all services + pricing rules.
+     */
     public static void displayServicesOffered() {
         System.out.println("\n=== CYBERSHIELD SERVICES ====");
         Service[] allServices = Service.values();
@@ -131,12 +179,17 @@ public class Booking {
             System.out.println();
 
         }
+        //the system prints out the following pricing notes before booking.
         System.out.println("\nPricing Notes:");
         System.out.println(" - Urgent Bookings apply a 1.25x multiplier on service rates.");
         System.out.println(" - Organizations with more than 100 employees include a R3,500.00 charge.");
 
     }
 
+    /**
+     * Walks user through creating a new booking.
+     *
+     */
     public static void createBooking(Scanner sc, List<Booking> bookings) {
 
         System.out.print("Enter company name: ");
@@ -149,6 +202,8 @@ public class Booking {
         String email = sc.nextLine().trim();
 
         System.out.print("Enter number of employees: ");
+
+        //Validation check: the user must enter a number 
         if (!sc.hasNextInt()) {
             System.out.println("Invalid number of employees. Please start over.");
             sc.nextLine();
@@ -156,10 +211,10 @@ public class Booking {
         }
         int employees = sc.nextInt();
         sc.nextLine();
+
         Client client = new Client(company, contact, email, employees);
         List<Service> selectedServices = new ArrayList<>();
 
-        //add one or more services to the quote
         boolean addingServices = true;
         while (addingServices) {
             Service chosen = promptForService(sc);
@@ -198,6 +253,9 @@ public class Booking {
         booking.showBooking();
     }
 
+    /**
+     * Adds more services to a booking that a user picks
+     */
     public static void addServicesToExistingBooking(Scanner sc, List<Booking> bookings) {
         Booking target = selectBooking(sc, bookings);
         if (target == null) {
@@ -217,6 +275,9 @@ public class Booking {
         }
     }
 
+    /**
+     * Removes services , but always leaves at least one
+     */
     public static void removeServicesFromExistingBooking(Scanner sc, List<Booking> bookings) {
         Booking target = selectBooking(sc, bookings);
         if (target == null) {
@@ -260,6 +321,9 @@ public class Booking {
         }
     }
 
+    /**
+     * Changes a booking's date after checking it is free.
+     */
     public static void rescheduleBooking(Scanner sc, List<Booking> bookings) {
         Booking target = selectBooking(sc, bookings);
         if (target == null) {
@@ -271,7 +335,7 @@ public class Booking {
             System.out.println("Date cannot be blank. Reschedule cancelled.");
             return;
         }
-        if(isDateTaken(bookings, newDate, target)){
+        if (isDateTaken(bookings, newDate, target)) {
             System.out.println("Sorry, \"" + newDate + "\" is already booked. Reschedule cancelled.");
             return;
         }
@@ -279,6 +343,9 @@ public class Booking {
         System.out.println("Booking rescheduled to " + target.getDate() + ".");
     }
 
+    /**
+     * Deletes the booking that the user picks.
+     */
     public static void deleteBooking(Scanner sc, List<Booking> bookings) {
         if (bookings.isEmpty()) {
             System.out.println("\nNo bookings to delete.");
@@ -302,6 +369,9 @@ public class Booking {
         System.out.println("Deleted booking for " + removed.getClient().getCompanyName() + " (" + removed.getDate() + ").");
     }
 
+    /**
+     * Shows all bookings + total pipeline value.
+     */
     public static void displayAllBookings(List<Booking> bookings) {
         if (bookings.isEmpty()) {
             System.out.println("\nNo bookings recorded yet.");
@@ -319,6 +389,10 @@ public class Booking {
         System.out.println(String.format("\nTotal Quoted Value Across All Bookings: R%.2f", totalPipeline));
     }
 
+    // --- Private helpers ---
+    /**
+     * Asks user to pick a service, returns null if invalid.
+     */
     private static Service promptForService(Scanner sc) {
         Service[] services = Service.values();
         System.out.println("\nChoose a service:");
@@ -342,6 +416,10 @@ public class Booking {
         return services[choice - 1];
     }
 
+    /**
+     * Shows list and returns booking user picks , or null if no bookings
+     * recorded.
+     */
     private static Booking selectBooking(Scanner sc, List<Booking> bookings) {
         if (bookings.isEmpty()) {
             System.out.println("\nNo bookings avaliable.");
@@ -364,6 +442,9 @@ public class Booking {
         return bookings.get(num - 1);
     }
 
+    /**
+     * Prints short one-line summary for each bookingF
+     */
     private static void listBookingHeaders(List<Booking> bookings) {
         System.out.println("\n--- Select a Booking ---");
         for (int i = 0; i < bookings.size(); i++) {
@@ -375,11 +456,16 @@ public class Booking {
 
         }
     }
-
+/**
+ * Checks if a date is already booked.
+ */
     public static boolean isDateTaken(List<Booking> bookings, String date) {
         return isDateTaken(bookings, date, null);
     }
-
+/**
+ * Checks if a date is taken,ignoring one booking.
+ * Used for reschedule so a booking does not block its own old date.
+ */
     public static boolean isDateTaken(List<Booking> bookings, String date, Booking ignoreBooking) {
         if (bookings == null || date == null || date.isBlank()) {
             return false;
@@ -395,7 +481,7 @@ public class Booking {
         }
         return false;
     }
-
+    //--- Getters ---
     public Client getClient() {
         return client;
     }
